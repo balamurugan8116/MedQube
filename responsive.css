@@ -1,0 +1,128 @@
+/* Responsive Design - Mobile First Approach */
+
+/* Extra Small Devices (phones, 320px and up) */
+@media (max-width: 575.98px) {
+    .hero-banner h1 {
+        font-size: 2rem;
+    }
+    
+    .hero-banner .lead {
+        font-size: 1rem;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+    
+    .dashboard-card {
+        padding: 15px;
+    }
+    
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+    
+    .step-icon {
+        width: 60px !important;
+        height: 60px !important;
+    }
+    
+    .step-icon span {
+        font-size: 1.5rem !important;
+    }
+    
+    .availability-panel {
+        margin-top: -20px;
+    }
+    
+    .doctor-availability-card {
+        padding: 12px;
+    }
+}
+
+/* Small Devices (landscape phones, 576px and up) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .hero-banner h1 {
+        font-size: 2.5rem;
+    }
+    
+    .chart-container {
+        height: 280px;
+    }
+}
+
+/* Medium Devices (tablets, 768px and up) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .hero-banner {
+        padding: 60px 0;
+    }
+    
+    .navbar-nav {
+        text-align: center;
+    }
+    
+    .chart-container {
+        height: 300px;
+    }
+}
+
+/* Large Devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .hero-banner {
+        padding: 100px 0;
+    }
+    
+    .container {
+        max-width: 1140px;
+    }
+}
+
+/* Extra Large Devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1320px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .btn,
+    footer {
+        display: none;
+    }
+    
+    .dashboard-card {
+        page-break-inside: avoid;
+    }
+}
+
+/* Landscape Orientation */
+@media (orientation: landscape) and (max-height: 500px) {
+    .hero-banner {
+        padding: 40px 0;
+    }
+    
+    .hero-banner h1 {
+        font-size: 2rem;
+    }
+}
+
+/* High DPI Displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .status-indicator {
+        box-shadow: 0 0 12px currentColor;
+    }
+}
+
+
+

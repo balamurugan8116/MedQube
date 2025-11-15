@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Hospital Appointment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="../../index.html">
+                <i class="fas fa-hospital text-primary me-2"></i>MedQube
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="book-appointment.html">Book Appointment</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span id="userName">Patient</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Booking Form -->
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-calendar-check me-2 text-primary"></i>Book Appointment</h4>
+                        
+                        <form id="bookingForm">
+                            <!-- Step 1: Select Department -->
+                            <div class="mb-4" id="step1">
+                                <h5 class="mb-3">Step 1: Select Department</h5>
+                                <select class="form-select form-select-lg" id="department" required>
+                                    <option value="">Choose a department...</option>
+                                    <!-- Populated by JavaScript -->
+                                </select>
+                            </div>
+
+                            <!-- Step 2: Select Doctor -->
+                            <div class="mb-4" id="step2" style="display: none;">
+                                <h5 class="mb-3">Step 2: Select Doctor</h5>
+                                <div id="doctorList">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Select Date & Time -->
+                            <div class="mb-4" id="step3" style="display: none;">
+                                <h5 class="mb-3">Step 3: Select Date & Time</h5>
+                                
+                                <div class="mb-3">
+                                    <label for="appointmentDate" class="form-label">Preferred Date</label>
+                                    <input type="date" class="form-control" id="appointmentDate" required>
+                                </div>
+
+                                <div id="aiSuggestions" class="mb-3">
+                                    <h6 class="text-primary mb-2">
+                                        <i class="fas fa-robot me-2"></i>AI-Suggested Best Times
+                                    </h6>
+                                    <div id="suggestedSlots" class="row g-2">
+                                        <!-- Populated by JavaScript -->
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="appointmentTime" class="form-label">Preferred Time</label>
+                                    <select class="form-select" id="appointmentTime" required>
+                                        <option value="">Select time...</option>
+                                        <!-- Populated by JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Review & Confirm -->
+                            <div class="mb-4" id="step4" style="display: none;">
+                                <h5 class="mb-3">Step 4: Review & Confirm</h5>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <p><strong>Department:</strong> <span id="reviewDepartment"></span></p>
+                                        <p><strong>Doctor:</strong> <span id="reviewDoctor"></span></p>
+                                        <p><strong>Date:</strong> <span id="reviewDate"></span></p>
+                                        <p><strong>Time:</strong> <span id="reviewTime"></span></p>
+                                        <p><strong>Estimated Wait Time:</strong> <span id="reviewWaitTime" class="text-primary"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" id="prevBtn" style="display: none;" onclick="previousStep()">Previous</button>
+                                <button type="button" class="btn btn-primary ms-auto" id="nextBtn" onclick="nextStep(); return false;">Next</button>
+                                <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                                    <i class="fas fa-check me-2"></i>Confirm Booking
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar: Live Status -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h5 class="mb-3">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>Live Status
+                        </h5>
+                        <div id="liveStatusPanel">
+                            <p class="text-muted">Select a doctor to view live status</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>Appointment Confirmed!
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your appointment has been successfully booked.</p>
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <p><strong>Appointment ID:</strong> <span id="modalAppointmentId"></span></p>
+                            <p><strong>Doctor:</strong> <span id="modalDoctor"></span></p>
+                            <p><strong>Date & Time:</strong> <span id="modalDateTime"></span></p>
+                        </div>
+                    </div>
+                    <p class="mt-3 small text-muted">
+                        <i class="fas fa-bell me-1"></i>You will receive a confirmation SMS and email shortly.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="window.location.href='dashboard.html'">Go to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/patient.js"></script>
+    <script>
+        let currentStep = 1;
+        let selectedDoctor = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = user.name || 'Patient';
+            loadDepartments();
+            setupDateInput();
+        });
+
+        function loadDepartments() {
+            const select = document.getElementById('department');
+            select.innerHTML = '<option value="">Choose a department...</option>';
+            mockData.departments.forEach(dept => {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                select.appendChild(option);
+            });
+        }
+
+        function setupDateInput() {
+            const dateInput = document.getElementById('appointmentDate');
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            dateInput.min = tomorrow.toISOString().split('T')[0];
+            
+            const maxDate = new Date(today);
+            maxDate.setDate(maxDate.getDate() + 30);
+            dateInput.max = maxDate.toISOString().split('T')[0];
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                const dept = document.getElementById('department').value;
+                if (!dept) {
+                    showToast('Please select a department', 'error');
+                    return;
+                }
+                loadDoctors(dept);
+                currentStep = 2;
+                document.getElementById('step2').style.display = 'block';
+                document.getElementById('prevBtn').style.display = 'inline-block';
+            } else if (currentStep === 2) {
+                if (!selectedDoctor) {
+                    showToast('Please select a doctor', 'error');
+                    return;
+                }
+                currentStep = 3;
+                document.getElementById('step3').style.display = 'block';
+                loadAISuggestions();
+                loadTimeSlots();
+            } else if (currentStep === 3) {
+                const date = document.getElementById('appointmentDate').value;
+                const time = document.getElementById('appointmentTime').value;
+                if (!date || !time) {
+                    showToast('Please select date and time', 'error');
+                    return;
+                }
+                updateReview();
+                currentStep = 4;
+                document.getElementById('step4').style.display = 'block';
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'inline-block';
+            }
+        }
+
+        function previousStep() {
+            if (currentStep === 2) {
+                currentStep = 1;
+                document.getElementById('step2').style.display = 'none';
+                document.getElementById('prevBtn').style.display = 'none';
+            } else if (currentStep === 3) {
+                currentStep = 2;
+                document.getElementById('step3').style.display = 'none';
+            } else if (currentStep === 4) {
+                currentStep = 3;
+                document.getElementById('step4').style.display = 'none';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+        }
+
+        function loadDoctors(department) {
+            const doctors = mockData.doctors.filter(d => d.department === department);
+            const container = document.getElementById('doctorList');
+            container.innerHTML = '';
+            
+            doctors.forEach(doctor => {
+                const card = document.createElement('div');
+                card.className = 'card mb-3 doctor-card';
+                card.style.cursor = 'pointer';
+                card.onclick = () => selectDoctor(doctor);
+                card.innerHTML = `
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">${doctor.name}</h6>
+                                <small class="text-muted">${doctor.specialization}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="status-indicator ${doctor.available ? 'status-available' : 'status-unavailable'}"></span>
+                                <small class="d-block text-muted">${doctor.available ? 'Available' : 'Unavailable'}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectDoctor(doctor) {
+            selectedDoctor = doctor;
+            document.querySelectorAll('.doctor-card').forEach(card => {
+                card.classList.remove('border-primary', 'border-2');
+            });
+            event.currentTarget.classList.add('border-primary', 'border-2');
+            updateLiveStatus(doctor);
+        }
+
+        function updateLiveStatus(doctor) {
+            const panel = document.getElementById('liveStatusPanel');
+            const waitTime = mockData.aiPredictions.waitTime(doctor.id);
+            
+            panel.innerHTML = `
+                <div class="mb-3">
+                    <strong>${doctor.name}</strong><br>
+                    <small class="text-muted">${doctor.department}</small>
+                </div>
+                <div class="mb-2">
+                    <span class="status-indicator ${doctor.available ? 'status-available' : 'status-unavailable'}"></span>
+                    <strong>${doctor.available ? 'Available' : 'Out of Hospital'}</strong>
+                </div>
+                ${waitTime ? `
+                    <div class="mb-2">
+                        <small class="text-muted">Estimated Wait Time:</small><br>
+                        <strong class="text-primary">${waitTime} minutes</strong>
+                    </div>
+                ` : ''}
+                <div class="mb-2">
+                    <small class="text-muted">Patients in Queue:</small><br>
+                    <strong>${doctor.currentQueue}</strong>
+                </div>
+                <div>
+                    <small class="text-muted">Last Detected:</small><br>
+                    <small>${getTimeAgo(doctor.lastDetected)}</small>
+                </div>
+            `;
+        }
+
+        function loadAISuggestions() {
+            if (!selectedDoctor) return;
+            const suggestions = mockData.aiPredictions.bestTimeSlots(selectedDoctor.id);
+            const container = document.getElementById('suggestedSlots');
+            container.innerHTML = '';
+            
+            suggestions.forEach(slot => {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4';
+                col.innerHTML = `
+                    <div class="card text-center p-2 slot-card" style="cursor: pointer;" onclick="selectSuggestedSlot('${slot.time}', '${slot.date}')">
+                        <small class="text-muted">${slot.date}</small>
+                        <strong>${slot.time}</strong>
+                        ${slot.waitTime > 0 ? `<br><small class="text-primary">Wait: ${slot.waitTime}min</small>` : ''}
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function selectSuggestedSlot(time, date) {
+            document.getElementById('appointmentTime').value = time;
+            if (date === 'Today') {
+                const today = new Date();
+                document.getElementById('appointmentDate').value = today.toISOString().split('T')[0];
+            }
+            document.querySelectorAll('.slot-card').forEach(card => {
+                card.classList.remove('border-primary', 'border-2');
+            });
+            event.currentTarget.classList.add('border-primary', 'border-2');
+        }
+
+        function loadTimeSlots() {
+            const select = document.getElementById('appointmentTime');
+            select.innerHTML = '<option value="">Select time...</option>';
+            
+            for (let hour = 9; hour <= 17; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    const option = document.createElement('option');
+                    option.value = time;
+                    option.textContent = time;
+                    select.appendChild(option);
+                }
+            }
+        }
+
+        function updateReview() {
+            document.getElementById('reviewDepartment').textContent = document.getElementById('department').value;
+            document.getElementById('reviewDoctor').textContent = selectedDoctor.name;
+            const date = new Date(document.getElementById('appointmentDate').value);
+            document.getElementById('reviewDate').textContent = formatDate(date);
+            document.getElementById('reviewTime').textContent = document.getElementById('appointmentTime').value;
+            const waitTime = mockData.aiPredictions.waitTime(selectedDoctor.id);
+            document.getElementById('reviewWaitTime').textContent = waitTime ? `${waitTime} minutes` : 'N/A';
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const appointmentId = 'APT-' + Date.now();
+            
+            document.getElementById('modalAppointmentId').textContent = appointmentId;
+            document.getElementById('modalDoctor').textContent = selectedDoctor.name;
+            const date = new Date(document.getElementById('appointmentDate').value);
+            document.getElementById('modalDateTime').textContent = `${formatDate(date)} at ${document.getElementById('appointmentTime').value}`;
+            
+            const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+            modal.show();
+        });
+    </script>
+</body>
+</html>
+
+
+

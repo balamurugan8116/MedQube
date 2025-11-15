@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Hospital Appointment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="../../index.html">
+                <i class="fas fa-hospital text-primary me-2"></i>MedQube
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="book-appointment.html">Book Appointment</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notificationBadge">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="notificationsList">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li id="noNotifications"><a class="dropdown-item text-muted">No new notifications</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span id="userName">Patient</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Welcome Card -->
+                <div class="dashboard-card mb-4">
+                    <h4 class="mb-3">Welcome back, <span id="welcomeName">Patient</span>!</h4>
+                    <a href="book-appointment.html" class="btn btn-primary btn-lg">
+                        <i class="fas fa-calendar-plus me-2"></i>Book New Appointment
+                    </a>
+                </div>
+
+                <!-- Live Doctor Availability -->
+                <div class="dashboard-card mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-user-md me-2 text-primary"></i>Today's Doctor Availability
+                    </h5>
+                    <div class="row" id="doctorAvailabilityGrid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- AI Wait Time Prediction -->
+                <div class="dashboard-card mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-robot me-2 text-primary"></i>AI-Powered Wait Time Predictions
+                    </h5>
+                    <div class="row" id="waitTimePredictions">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Appointment History -->
+                <div class="dashboard-card">
+                    <h5 class="mb-3">
+                        <i class="fas fa-history me-2 text-primary"></i>Appointment History
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentHistoryTable">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <!-- Quick Stats -->
+                <div class="dashboard-card mb-4">
+                    <h6 class="mb-3">Quick Stats</h6>
+                    <div class="mb-3">
+                        <small class="text-muted">Total Appointments</small>
+                        <h4 id="totalAppointments">0</h4>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Upcoming</small>
+                        <h4 id="upcomingAppointments">0</h4>
+                    </div>
+                    <div>
+                        <small class="text-muted">Completed</small>
+                        <h4 id="completedAppointments">0</h4>
+                    </div>
+                </div>
+
+                <!-- Help & Support -->
+                <div class="dashboard-card">
+                    <h6 class="mb-3">Need Help?</h6>
+                    <p class="small text-muted mb-3">Contact our support team for assistance</p>
+                    <a href="tel:+919876543210" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                        <i class="fas fa-phone me-2"></i>Call Support
+                    </a>
+                    <a href="mailto:support@medqube-system.com" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-envelope me-2"></i>Email Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/patient.js"></script>
+    <script>
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = user.name || 'Patient';
+            document.getElementById('welcomeName').textContent = user.name || 'Patient';
+            loadDashboardData();
+            loadNotifications();
+            
+            // Update every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        });
+    </script>
+</body>
+</html>
+
+
+

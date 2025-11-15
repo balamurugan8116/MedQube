@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="../../index.html">
+                <i class="fas fa-hospital text-primary me-2"></i>MedQube
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="doctor-management.html">Doctor Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="system-logs.html">System Logs</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-shield"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container-fluid py-4">
+        <!-- Filters -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="logType" class="form-label">Log Type</label>
+                        <select class="form-select" id="logType">
+                            <option value="all">All Logs</option>
+                            <option value="rfid">RFID Detection</option>
+                            <option value="face">Face Detection</option>
+                            <option value="proximity">Mobile Proximity</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterDoctor" class="form-label">Doctor</label>
+                        <select class="form-select" id="filterDoctor">
+                            <option value="all">All Doctors</option>
+                            <!-- Populated by JavaScript -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterDate" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="filterDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button class="btn btn-primary w-100" onclick="applyFilters()">
+                                <i class="fas fa-filter me-2"></i>Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="logTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="rfid-tab" data-bs-toggle="tab" data-bs-target="#rfid" type="button">
+                    <i class="fas fa-id-card me-2"></i>RFID Logs
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="face-tab" data-bs-toggle="tab" data-bs-target="#face" type="button">
+                    <i class="fas fa-camera me-2"></i>Face Detection Logs
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="proximity-tab" data-bs-toggle="tab" data-bs-target="#proximity" type="button">
+                    <i class="fas fa-bluetooth me-2"></i>Mobile Proximity Logs
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="logTabContent">
+            <!-- RFID Logs -->
+            <div class="tab-pane fade show active" id="rfid" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Doctor</th>
+                                        <th>Status</th>
+                                        <th>Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rfidLogsTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face Detection Logs -->
+            <div class="tab-pane fade" id="face" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Doctor</th>
+                                        <th>Status</th>
+                                        <th>Confidence</th>
+                                        <th>Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="faceLogsTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Proximity Logs -->
+            <div class="tab-pane fade" id="proximity" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Doctor</th>
+                                        <th>Status</th>
+                                        <th>Signal Strength</th>
+                                        <th>Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="proximityLogsTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDoctorsFilter();
+            loadAllLogs();
+        });
+
+        function loadDoctorsFilter() {
+            const select = document.getElementById('filterDoctor');
+            select.innerHTML = '<option value="all">All Doctors</option>';
+            mockData.doctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor.id;
+                option.textContent = doctor.name;
+                select.appendChild(option);
+            });
+        }
+
+        function loadAllLogs() {
+            loadRFIDLogs();
+            loadFaceDetectionLogs();
+            loadProximityLogs();
+        }
+
+        function loadRFIDLogs() {
+            const tbody = document.getElementById('rfidLogsTable');
+            if (!tbody) return;
+            
+            const logs = mockData.detectionLogs.rfid;
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td class="log-entry">${formatDateTime(log.timestamp)}</td>
+                    <td>${log.doctorName}</td>
+                    <td>
+                        <span class="badge-${log.status === 'detected' ? 'available' : 'unavailable'}">
+                            ${log.status}
+                        </span>
+                    </td>
+                    <td>${log.location}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadFaceDetectionLogs() {
+            const tbody = document.getElementById('faceLogsTable');
+            if (!tbody) return;
+            
+            const logs = mockData.detectionLogs.faceDetection;
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td class="log-entry">${formatDateTime(log.timestamp)}</td>
+                    <td>${log.doctorName}</td>
+                    <td>
+                        <span class="badge-${log.status === 'detected' ? 'available' : 'unavailable'}">
+                            ${log.status}
+                        </span>
+                    </td>
+                    <td>${(log.confidence * 100).toFixed(1)}%</td>
+                    <td>${log.location}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadProximityLogs() {
+            const tbody = document.getElementById('proximityLogsTable');
+            if (!tbody) return;
+            
+            const logs = mockData.detectionLogs.proximity;
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td class="log-entry">${formatDateTime(log.timestamp)}</td>
+                    <td>${log.doctorName}</td>
+                    <td>
+                        <span class="badge-${log.status === 'connected' ? 'available' : 'unavailable'}">
+                            ${log.status}
+                        </span>
+                    </td>
+                    <td>${log.signalStrength} dBm</td>
+                    <td>${log.location}</td>
+                </tr>
+            `).join('');
+        }
+
+        function applyFilters() {
+            const logType = document.getElementById('logType').value;
+            const doctorId = document.getElementById('filterDoctor').value;
+            const date = document.getElementById('filterDate').value;
+            
+            // Filter logic would go here
+            // For now, just reload all logs
+            loadAllLogs();
+            showToast('Filters applied', 'success');
+        }
+    </script>
+</body>
+</html>
+
+
+
